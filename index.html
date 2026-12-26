@@ -47,20 +47,23 @@
 
   .section-title{ font-size: 14px; font-weight: 700; color: var(--ink); margin: 0 0 12px; display:flex; align-items:center; gap:8px; }
   .section-title span{ color: var(--muted); font-weight: 500; font-size: 12px; }
-  .shortcuts{ display:grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 26px; }
+
+  .shortcuts{ display:grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 26px; }
   .shortcut{
     background: var(--card); border: 1px solid var(--line);
-    border-radius: 18px; padding: 12px 8px;
+    border-radius: 18px; padding: 14px 8px;
     display:flex; flex-direction:column; align-items:center; gap:8px;
     cursor:pointer; transition: transform .15s ease, box-shadow .15s ease;
   }
   .shortcut:hover{ transform: translateY(-2px); box-shadow: var(--shadow); }
-  .shortcut .ic{ width: 40px; height: 40px; border-radius: 14px; display:grid; place-items:center; color:#fff; }
-  .shortcut span{ font-size: 11px; color: var(--muted); font-weight: 600; }
+  .shortcut .ic{ width: 42px; height: 42px; border-radius: 14px; display:grid; place-items:center; color:#fff; }
+  .shortcut span{ font-size: 11px; color: var(--muted); font-weight: 600; text-align:center; }
   .ic.mint{ background: linear-gradient(135deg, #12b886, #0ea5e9); }
   .ic.lilac{ background: linear-gradient(135deg, #7c5cff, #a78bfa); }
   .ic.sky{ background: linear-gradient(135deg, #1d8cf8, #38bdf8); }
   .ic.cream{ background: linear-gradient(135deg, #f59e0b, #fbbf24); }
+  .ic.pink{ background: linear-gradient(135deg, #ff5c7a, #ff9a8b); }
+  .ic.teal{ background: linear-gradient(135deg, #0d9488, #22c99b); }
 
   .page{ display:none; animation: fade .25s ease; }
   .page.active{ display:block; }
@@ -188,6 +191,61 @@
     border-radius: 50%; cursor:pointer; font-size: 16px; line-height:1;
   }
 
+  .how-list{ display:flex; flex-direction:column; gap: 12px; margin-bottom: 18px; }
+  .how-item{
+    display:flex; align-items:flex-start; gap: 12px;
+    background: #f7f9fd; border: 1px solid var(--line);
+    border-radius: 14px; padding: 12px 14px;
+  }
+  .how-item .n{
+    width: 28px; height: 28px; border-radius: 10px;
+    background: linear-gradient(135deg, var(--lilac), var(--sky));
+    color:#fff; font-weight: 800; font-size: 13px;
+    display:grid; place-items:center; flex-shrink:0;
+  }
+  .how-item .t{ font-size: 13px; line-height: 1.45; color: var(--ink); }
+  .how-item .t b{ display:block; font-size: 14px; margin-bottom: 2px; }
+
+  .support-box{
+    background: #f2f6fc; border: 1px solid var(--line);
+    border-radius: 14px; padding: 16px; margin-bottom: 14px;
+    text-align:center;
+  }
+  .support-box .num{
+    font-size: 20px; font-weight: 800; letter-spacing: .5px;
+    margin: 6px 0 10px;
+  }
+  .support-box small{ font-size: 12px; color: var(--muted); }
+  .support-actions{ display:flex; gap: 10px; }
+  .support-actions button{
+    flex:1; border: none;
+    background: linear-gradient(135deg, var(--mint), var(--sky));
+    color:#fff; font-weight: 700; padding: 12px;
+    border-radius: 12px; cursor:pointer; font-size: 13px;
+  }
+  .support-actions button.alt{
+    background: var(--card); color: var(--ink);
+    border: 1px solid var(--line);
+  }
+
+  /* AVISO ADICIONAR SALDO */
+  .warn-box{
+    background: #fff4e5; border: 1px solid #ffe0b2;
+    border-radius: 16px; padding: 18px; margin-bottom: 16px;
+    text-align:center;
+  }
+  .warn-box .warn-ic{
+    width: 52px; height: 52px; border-radius: 16px;
+    background: linear-gradient(135deg, #f59e0b, #fbbf24);
+    display:grid; place-items:center; color:#fff;
+    margin: 0 auto 12px;
+    box-shadow: 0 8px 18px rgba(245,158,11,.35);
+  }
+  .warn-box .warn-txt{
+    font-size: 13px; line-height: 1.55; color: #8a5a00;
+  }
+  .warn-box .warn-txt b{ display:block; font-size: 14px; color: #6b4500; margin-bottom: 4px; }
+
   .bottom-nav{
     position: fixed; left: 50%; transform: translateX(-50%);
     bottom: 16px; width: calc(100% - 36px); max-width: 430px;
@@ -224,7 +282,6 @@
     <div class="avatar" onclick="go('profile', document.querySelector('[data-page=profile]'))">MP</div>
   </div>
 
-  <!-- SALDO (agora dinâmico) -->
   <div class="balance-card">
     <div>
       <div class="balance-label">Saldo disponível</div>
@@ -249,13 +306,21 @@
         <div class="ic lilac"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 21h14"/></svg></div>
         <span>Saque</span>
       </div>
-      <div class="shortcut" onclick="toast('Abrindo Pagar...')">
-        <div class="ic sky"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 10h18"/></svg></div>
-        <span>Pagar</span>
+      <div class="shortcut" onclick="abrirAdicionarSaldo()">
+        <div class="ic sky"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v8"/><path d="M8 12h8"/></svg></div>
+        <span>Adicionar saldo</span>
       </div>
       <div class="shortcut" onclick="abrirExtrato()">
         <div class="ic cream"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5"/><path d="M4 19h16"/><path d="M8 15l3-4 3 3 4-6"/></svg></div>
         <span>Extrato</span>
+      </div>
+      <div class="shortcut" onclick="abrirComoFunciona()">
+        <div class="ic pink"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg></div>
+        <span>Como funciona</span>
+      </div>
+      <div class="shortcut" onclick="abrirSuporte()">
+        <div class="ic teal"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 0 1-12.3 7.6L3 21l1.9-5.7A8.5 8.5 0 1 1 21 11.5z"/></svg></div>
+        <span>Suporte</span>
       </div>
     </div>
 
@@ -369,7 +434,7 @@
     </div>
   </section>
 
-  <!-- EXTRATO (histórico de saques e transferências) -->
+  <!-- EXTRATO -->
   <section id="page-extrato" class="page">
     <h2 class="section-title">Extrato <span>saques e transferências</span></h2>
     <div id="listaSaques" class="task-list"></div>
@@ -444,8 +509,108 @@
       <input id="transfValor" type="number" min="1" step="0.01" placeholder="0,00" />
     </div>
 
-    <button class="btn-primary" onclick="confirmarTransferencia()">Transferir</button>
+    <button class="btn-primary" onclick="pedirConfirmacaoTransferencia()">Transferir</button>
     <button class="btn-ghost" onclick="fecharTransferir()">Cancelar</button>
+  </div>
+</div>
+
+<!-- POPUP CONFIRMAÇÃO TRANSFERÊNCIA -->
+<div class="overlay" id="overlayConfirmarTransf">
+  <div class="modal">
+    <button class="modal-close" onclick="fecharConfirmarTransf()">✕</button>
+    <div class="modal-handle"></div>
+    <h3>Confirmar transferência</h3>
+    <p class="sub">Tem certeza que deseja enviar?</p>
+
+    <div class="pix-saved" style="text-align:center;">
+      <div class="tipo">Você está enviando</div>
+      <div class="chave" id="confTransfValor" style="font-size: 22px;">R$ 0,00</div>
+      <div style="font-size:12px; color: var(--muted); margin-top:6px;">
+        Para: <b id="confTransfDestino">—</b>
+      </div>
+    </div>
+
+    <button class="btn-primary" onclick="confirmarTransferencia()">Confirmar e enviar</button>
+    <button class="btn-ghost" onclick="fecharConfirmarTransf()">Voltar e editar</button>
+  </div>
+</div>
+
+<!-- POPUP ADICIONAR SALDO -->
+<div class="overlay" id="overlayAdicionarSaldo">
+  <div class="modal">
+    <button class="modal-close" onclick="fecharAdicionarSaldo()">✕</button>
+    <div class="modal-handle"></div>
+    <h3>Adicionar saldo</h3>
+    <p class="sub">Recarga de saldo</p>
+
+    <div class="warn-box">
+      <div class="warn-ic">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 9v4"/><path d="M12 17h.01"/><path d="M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/>
+        </svg>
+      </div>
+      <div class="warn-txt">
+        <b>Sistema de pagamento automático indisponível</b>
+        No momento, nosso sistema de pagamento automático está indisponível para adicionar saldo. Por favor, nos chame diretamente no suporte.
+      </div>
+    </div>
+
+    <button class="btn-primary" onclick="abrirSuporteDoSaldo()">Falar com o suporte</button>
+    <button class="btn-ghost" onclick="fecharAdicionarSaldo()">Fechar</button>
+  </div>
+</div>
+
+<!-- POPUP COMO FUNCIONA -->
+<div class="overlay" id="overlayComoFunciona">
+  <div class="modal">
+    <button class="modal-close" onclick="fecharComoFunciona()">✕</button>
+    <div class="modal-handle"></div>
+    <h3>Como funciona?</h3>
+    <p class="sub">Realize tarefas e receba via Pix</p>
+
+    <div class="how-list">
+      <div class="how-item">
+        <div class="n">1</div>
+        <div class="t"><b>Escolha uma tarefa</b>Na aba "Tarefas" você vê as tarefas disponíveis para realizar.</div>
+      </div>
+      <div class="how-item">
+        <div class="n">2</div>
+        <div class="t"><b>Conclua a tarefa</b>Marque como concluída após finalizar. Cada tarefa tem um valor.</div>
+      </div>
+      <div class="how-item">
+        <div class="n">3</div>
+        <div class="t"><b>Receba via Pix</b>O valor é creditado no seu saldo e você pode sacar via chave Pix.</div>
+      </div>
+      <div class="how-item">
+        <div class="n">4</div>
+        <div class="t"><b>Saque ou transfira</b>Use o saldo para sacar via Pix ou transferir para outra pessoa.</div>
+      </div>
+    </div>
+
+    <button class="btn-primary" onclick="fecharComoFunciona()">Entendi</button>
+  </div>
+</div>
+
+<!-- POPUP SUPORTE -->
+<div class="overlay" id="overlaySuporte">
+  <div class="modal">
+    <button class="modal-close" onclick="fecharSuporte()">✕</button>
+    <div class="modal-handle"></div>
+    <h3>Suporte</h3>
+    <p class="sub">Fale com a gente pelo WhatsApp</p>
+
+    <div class="support-box">
+      <small>Número do suporte</small>
+      <div class="num" id="suporteNum">+55 11 99999-9999</div>
+      <small>Atendimento: seg a sex, 9h às 18h</small>
+    </div>
+
+    <div class="support-actions">
+      <button onclick="copiarSuporte()">Copiar número</button>
+      <button class="alt" onclick="abrirWhatsAppSuporte()">Abrir WhatsApp</button>
+    </div>
+
+    <button class="btn-ghost" onclick="fecharSuporte()" style="margin-top:12px;">Fechar</button>
   </div>
 </div>
 
@@ -580,11 +745,9 @@
     storage.set(SALDO_KEY, String(n));
     atualizarSaldoUI();
   }
-
   function atualizarSaldoUI(){
     const el = document.getElementById('saldoValor');
     const n = getSaldo();
-    // formata como 1.284,50
     el.textContent = n.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   }
 
@@ -757,7 +920,6 @@
     // (Futuro) Aqui você chamaria o backend/banco de dados:
     // await api.post('/saques', { valor, chave: pix });
 
-    // Debita o saldo local
     setSaldo(saldo - valor);
 
     const saques = getSaques();
@@ -785,6 +947,8 @@
   }
 
   /* ================= TRANSFERIR ================= */
+  let transferenciaPendente = null;
+
   function abrirTransferir(){
     document.getElementById('transfDestino').value = '';
     document.getElementById('transfValor').value = '';
@@ -795,7 +959,7 @@
     document.getElementById('overlayTransferir').classList.remove('show');
   }
 
-  function confirmarTransferencia(){
+  function pedirConfirmacaoTransferencia(){
     const destino = document.getElementById('transfDestino').value.trim();
     const valor = parseFloat(document.getElementById('transfValor').value);
 
@@ -805,10 +969,38 @@
     const saldo = getSaldo();
     if(valor > saldo){ toast('Saldo insuficiente'); return; }
 
+    transferenciaPendente = { destino, valor };
+
+    document.getElementById('confTransfValor').textContent =
+      'R$ ' + valor.toFixed(2).replace('.', ',');
+    document.getElementById('confTransfDestino').textContent = destino;
+
+    fecharTransferir();
+    document.getElementById('overlayConfirmarTransf').classList.add('show');
+  }
+
+  function fecharConfirmarTransf(){
+    document.getElementById('overlayConfirmarTransf').classList.remove('show');
+    transferenciaPendente = null;
+  }
+
+  function confirmarTransferencia(){
+    if(!transferenciaPendente){
+      toast('Nenhuma transferência pendente');
+      return;
+    }
+    const { destino, valor } = transferenciaPendente;
+
+    const saldo = getSaldo();
+    if(valor > saldo){
+      toast('Saldo insuficiente');
+      fecharConfirmarTransf();
+      return;
+    }
+
     // (Futuro) Aqui você chamaria o backend/banco de dados:
     // await api.post('/transferencias', { destino, valor });
 
-    // Debita o saldo local
     setSaldo(saldo - valor);
 
     const saques = getSaques();
@@ -821,7 +1013,7 @@
     });
     setSaques(saques);
 
-    fecharTransferir();
+    fecharConfirmarTransf();
     toast('Transferência de R$ ' + valor.toFixed(2).replace('.', ',') + ' enviada ✨');
 
     setTimeout(() => {
@@ -871,6 +1063,50 @@
       `;
       list.appendChild(el);
     });
+  }
+
+  /* ================= ADICIONAR SALDO ================= */
+  function abrirAdicionarSaldo(){
+    document.getElementById('overlayAdicionarSaldo').classList.add('show');
+  }
+  function fecharAdicionarSaldo(){
+    document.getElementById('overlayAdicionarSaldo').classList.remove('show');
+  }
+  function abrirSuporteDoSaldo(){
+    fecharAdicionarSaldo();
+    abrirSuporte();
+  }
+
+  /* ================= COMO FUNCIONA ================= */
+  function abrirComoFunciona(){
+    document.getElementById('overlayComoFunciona').classList.add('show');
+  }
+  function fecharComoFunciona(){
+    document.getElementById('overlayComoFunciona').classList.remove('show');
+  }
+
+  /* ================= SUPORTE ================= */
+  const SUPORTE_NUM = '+55 11 99999-9999';
+
+  function abrirSuporte(){
+    document.getElementById('suporteNum').textContent = SUPORTE_NUM;
+    document.getElementById('overlaySuporte').classList.add('show');
+  }
+  function fecharSuporte(){
+    document.getElementById('overlaySuporte').classList.remove('show');
+  }
+  function copiarSuporte(){
+    if(navigator.clipboard){
+      navigator.clipboard.writeText(SUPORTE_NUM)
+        .then(() => toast('Número copiado! 📋'))
+        .catch(() => toast('Não foi possível copiar'));
+    } else {
+      toast('Copie manualmente: ' + SUPORTE_NUM);
+    }
+  }
+  function abrirWhatsAppSuporte(){
+    const digits = SUPORTE_NUM.replace(/\D/g, '');
+    window.open('https://wa.me/' + digits, '_blank');
   }
 
   /* ================= INIT ================= */
