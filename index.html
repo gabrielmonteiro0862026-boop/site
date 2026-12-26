@@ -1,0 +1,882 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Meu Painel</title>
+<style>
+  :root{
+    --bg: #f4f7fc; --card: #ffffff; --ink: #232838; --muted: #7b849c;
+    --line: #e4e9f2; --mint: #22c99b; --lilac: #8b6cff; --sky: #2f9bff;
+    --cream: #ffb020; --shadow: 0 10px 30px rgba(35,40,56,.08); --radius: 22px;
+  }
+  *{ box-sizing: border-box; }
+  html, body{
+    margin:0; padding:0; background: var(--bg); color: var(--ink);
+    font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  .app{ max-width: 460px; margin: 0 auto; min-height: 100vh; padding: 22px 18px 120px; position: relative; }
+
+  .topbar{ display:flex; align-items:center; justify-content:space-between; margin-bottom: 18px; }
+  .hello{ font-size: 14px; color: var(--muted); }
+  .hello b{ display:block; font-size: 18px; color: var(--ink); font-weight: 700; margin-top: 2px; }
+  .avatar{
+    width: 42px; height: 42px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--lilac), var(--sky));
+    display:grid; place-items:center; color:#fff; font-weight:700;
+    box-shadow: 0 6px 16px rgba(139,108,255,.35); cursor:pointer;
+  }
+
+  .balance-card{
+    background: linear-gradient(135deg, #ffffff 0%, #eef4ff 100%);
+    border: 1px solid var(--line); border-radius: var(--radius);
+    padding: 20px; box-shadow: var(--shadow);
+    display:flex; align-items:center; justify-content:space-between;
+    gap: 14px; margin-bottom: 22px;
+  }
+  .balance-label{ font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
+  .balance-value{ font-size: 32px; font-weight: 800; letter-spacing: -0.5px; }
+  .balance-value small{ font-size: 15px; font-weight: 600; color: var(--muted); margin-right: 4px; }
+  .balance-icon{
+    width: 54px; height: 54px; border-radius: 18px;
+    background: linear-gradient(135deg, var(--mint), var(--sky));
+    display:grid; place-items:center; color:#fff;
+    box-shadow: 0 8px 20px rgba(34,201,155,.40);
+  }
+
+  .section-title{ font-size: 14px; font-weight: 700; color: var(--ink); margin: 0 0 12px; display:flex; align-items:center; gap:8px; }
+  .section-title span{ color: var(--muted); font-weight: 500; font-size: 12px; }
+  .shortcuts{ display:grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 26px; }
+  .shortcut{
+    background: var(--card); border: 1px solid var(--line);
+    border-radius: 18px; padding: 12px 8px;
+    display:flex; flex-direction:column; align-items:center; gap:8px;
+    cursor:pointer; transition: transform .15s ease, box-shadow .15s ease;
+  }
+  .shortcut:hover{ transform: translateY(-2px); box-shadow: var(--shadow); }
+  .shortcut .ic{ width: 40px; height: 40px; border-radius: 14px; display:grid; place-items:center; color:#fff; }
+  .shortcut span{ font-size: 11px; color: var(--muted); font-weight: 600; }
+  .ic.mint{ background: linear-gradient(135deg, #12b886, #0ea5e9); }
+  .ic.lilac{ background: linear-gradient(135deg, #7c5cff, #a78bfa); }
+  .ic.sky{ background: linear-gradient(135deg, #1d8cf8, #38bdf8); }
+  .ic.cream{ background: linear-gradient(135deg, #f59e0b, #fbbf24); }
+
+  .page{ display:none; animation: fade .25s ease; }
+  .page.active{ display:block; }
+  @keyframes fade{ from{opacity:0; transform: translateY(6px);} to{opacity:1; transform:none;} }
+
+  .task-add{ display:flex; gap:8px; margin-bottom: 14px; }
+  .task-add input{
+    flex:1; border: 1px solid var(--line); background: var(--card);
+    border-radius: 14px; padding: 12px 14px; font-size: 14px; outline: none; color: var(--ink);
+  }
+  .task-add input:focus{ border-color: var(--lilac); box-shadow: 0 0 0 3px rgba(139,108,255,.18); }
+  .task-add button{
+    border: none; background: linear-gradient(135deg, var(--lilac), var(--sky));
+    color:#fff; font-weight: 700; border-radius: 14px; padding: 0 16px; cursor: pointer; font-size: 14px;
+  }
+  .task-list{ display:flex; flex-direction:column; gap:10px; }
+  .task{
+    background: var(--card); border: 1px solid var(--line);
+    border-radius: 16px; padding: 12px 14px;
+    display:flex; align-items:center; gap: 12px; box-shadow: 0 4px 14px rgba(35,40,56,.04);
+  }
+  .task .check{
+    width: 22px; height: 22px; border-radius: 8px; border: 2px solid var(--line);
+    display:grid; place-items:center; cursor:pointer; flex-shrink:0; transition: all .15s ease;
+  }
+  .task.done .check{ background: linear-gradient(135deg, var(--mint), var(--sky)); border-color: transparent; }
+  .task .check svg{ opacity:0; }
+  .task.done .check svg{ opacity:1; }
+  .task .text{ flex:1; font-size: 14px; font-weight: 500; }
+  .task.done .text{ color: var(--muted); text-decoration: line-through; }
+  .task .del{ border: none; background: transparent; color: var(--muted); cursor:pointer; padding: 4px; border-radius: 8px; }
+  .task .del:hover{ color:#ff5c7a; background: #fff0f3; }
+  .empty{ text-align:center; color: var(--muted); font-size: 13px; padding: 30px 0; }
+
+  .share-card{ background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; box-shadow: var(--shadow); }
+  .share-card h3{ margin: 0 0 6px; font-size: 16px; }
+  .share-card p{ margin: 0 0 16px; font-size: 13px; color: var(--muted); line-height: 1.5; }
+  .share-link{ display:flex; align-items:center; gap:10px; background: #f2f6fc; border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; margin-bottom: 12px; }
+  .share-link span{ flex:1; font-size: 12px; color: var(--muted); overflow:hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .share-link button{ border: none; background: linear-gradient(135deg, var(--mint), var(--sky)); color:#fff; font-weight: 700; padding: 8px 14px; border-radius: 10px; cursor:pointer; font-size: 12px; }
+  .share-actions{ display:grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .share-actions button{
+    border: 1px solid var(--line); background: var(--card); border-radius: 14px;
+    padding: 12px 8px; cursor:pointer; display:flex; flex-direction:column;
+    align-items:center; gap:6px; font-size: 11px; color: var(--muted); font-weight: 600;
+  }
+  .share-actions button:hover{ box-shadow: var(--shadow); }
+  .share-actions button svg{ color: var(--lilac); }
+
+  .profile-card{ background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 24px 20px; box-shadow: var(--shadow); text-align:center; margin-bottom: 18px; }
+  .profile-avatar{
+    width: 84px; height: 84px; border-radius: 50%; margin: 0 auto 14px;
+    background: linear-gradient(135deg, var(--lilac), var(--sky));
+    display:grid; place-items:center; color:#fff; font-size: 28px; font-weight: 800;
+    box-shadow: 0 10px 24px rgba(139,108,255,.40);
+  }
+  .profile-name{ font-size: 18px; font-weight: 800; }
+  .profile-email{ font-size: 13px; color: var(--muted); margin-top: 2px; }
+  .profile-badge{ display:inline-block; margin-top: 10px; padding: 4px 12px; border-radius: 999px; font-size: 11px; font-weight: 700; color: #fff; background: linear-gradient(135deg, var(--mint), var(--sky)); }
+  .profile-stats{ display:grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 18px; }
+  .stat{ background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 14px 8px; text-align:center; box-shadow: 0 4px 14px rgba(35,40,56,.04); }
+  .stat b{ display:block; font-size: 18px; font-weight: 800; }
+  .stat span{ font-size: 11px; color: var(--muted); font-weight: 600; }
+  .profile-menu{ background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); overflow:hidden; }
+  .profile-item{
+    display:flex; align-items:center; gap: 12px; padding: 16px 18px; cursor:pointer;
+    border-bottom: 1px solid var(--line); font-size: 14px; font-weight: 600; transition: background .15s ease;
+  }
+  .profile-item:last-child{ border-bottom:none; }
+  .profile-item:hover{ background: #f7f9fd; }
+  .profile-item .ico{ width: 36px; height: 36px; border-radius: 12px; display:grid; place-items:center; color:#fff; flex-shrink:0; }
+  .profile-item .ico.mint{ background: linear-gradient(135deg, #12b886, #0ea5e9); }
+  .profile-item .ico.lilac{ background: linear-gradient(135deg, #7c5cff, #a78bfa); }
+  .profile-item .ico.sky{ background: linear-gradient(135deg, #1d8cf8, #38bdf8); }
+  .profile-item .ico.cream{ background: linear-gradient(135deg, #f59e0b, #fbbf24); }
+  .profile-item .arrow{ margin-left:auto; color: var(--muted); }
+
+  .pix-card{ background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; box-shadow: var(--shadow); }
+  .pix-card h3{ margin: 0 0 6px; font-size: 16px; }
+  .pix-card p{ margin: 0 0 14px; font-size: 13px; color: var(--muted); line-height: 1.5; }
+  .field{ margin-bottom: 14px; }
+  .field label{ display:block; font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 6px; }
+  .field input, .field select{
+    width: 100%; border: 1px solid var(--line); background: #f9fbff;
+    border-radius: 14px; padding: 12px 14px; font-size: 14px;
+    outline: none; color: var(--ink); font-family: inherit;
+  }
+  .field input:focus, .field select:focus{ border-color: var(--lilac); box-shadow: 0 0 0 3px rgba(139,108,255,.18); }
+  .btn-primary{
+    width: 100%; border: none; background: linear-gradient(135deg, var(--lilac), var(--sky));
+    color:#fff; font-weight: 700; padding: 14px; border-radius: 14px;
+    cursor:pointer; font-size: 14px; box-shadow: 0 8px 20px rgba(139,108,255,.35);
+    transition: transform .1s ease, opacity .2s ease;
+  }
+  .btn-primary:active{ transform: scale(.98); }
+  .btn-primary:disabled{ opacity: .7; cursor: default; }
+  .btn-ghost{
+    width: 100%; border: 1px solid var(--line); background: var(--card);
+    color: var(--ink); font-weight: 700; padding: 13px;
+    border-radius: 14px; cursor:pointer; font-size: 14px; margin-top: 10px;
+  }
+  .pix-saved{ background: #f2f6fc; border: 1px solid var(--line); border-radius: 14px; padding: 14px; margin-bottom: 14px; }
+  .pix-saved .tipo{ font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); font-weight: 700; margin-bottom: 4px; }
+  .pix-saved .chave{ font-size: 15px; font-weight: 700; word-break: break-all; }
+
+  .overlay{
+    position: fixed; inset: 0; background: rgba(20,25,40,.45);
+    backdrop-filter: blur(4px); display:none;
+    align-items:flex-end; justify-content:center; z-index: 50;
+  }
+  .overlay.show{ display:flex; }
+  .modal{
+    background: var(--card); width: 100%; max-width: 460px;
+    border-radius: 28px 28px 0 0; padding: 24px 20px 30px;
+    box-shadow: 0 -10px 40px rgba(20,25,40,.20);
+    animation: slideUp .25s ease; max-height: 90vh; overflow-y: auto; position: relative;
+  }
+  @keyframes slideUp{ from{ transform: translateY(40px); opacity:0;} to{ transform:none; opacity:1;} }
+  .modal-handle{ width: 44px; height: 5px; border-radius: 999px; background: var(--line); margin: 0 auto 18px; }
+  .modal h3{ margin: 0 0 6px; font-size: 18px; text-align:center; }
+  .modal p.sub{ margin: 0 0 18px; font-size: 13px; color: var(--muted); text-align:center; }
+  .modal-close{
+    position: absolute; top: 18px; right: 18px; border: none;
+    background: #f2f6fc; color: var(--muted); width: 32px; height: 32px;
+    border-radius: 50%; cursor:pointer; font-size: 16px; line-height:1;
+  }
+
+  .bottom-nav{
+    position: fixed; left: 50%; transform: translateX(-50%);
+    bottom: 16px; width: calc(100% - 36px); max-width: 430px;
+    background: rgba(255,255,255,.95); backdrop-filter: blur(12px);
+    border: 1px solid var(--line); border-radius: 24px;
+    box-shadow: 0 12px 30px rgba(35,40,56,.12);
+    display:flex; justify-content:space-around; padding: 8px; z-index: 10;
+  }
+  .nav-btn{
+    flex:1; border: none; background: transparent;
+    display:flex; flex-direction:column; align-items:center; gap:4px;
+    padding: 8px 2px; border-radius: 16px; cursor:pointer; color: var(--muted);
+    font-size: 10px; font-weight: 700; transition: all .2s ease;
+  }
+  .nav-btn svg{ width: 22px; height: 22px; }
+  .nav-btn.active{ color: #fff; background: linear-gradient(135deg, var(--lilac), var(--sky)); box-shadow: 0 6px 16px rgba(139,108,255,.40); }
+
+  .toast{
+    position: fixed; bottom: 100px; left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: var(--ink); color:#fff; padding: 10px 16px;
+    border-radius: 12px; font-size: 13px; opacity:0; pointer-events:none;
+    transition: all .25s ease; z-index: 60;
+  }
+  .toast.show{ opacity:1; transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+
+<div class="app">
+
+  <div class="topbar">
+    <div class="hello">Olá, bem-vindo 👋<b>Meu Painel</b></div>
+    <div class="avatar" onclick="go('profile', document.querySelector('[data-page=profile]'))">MP</div>
+  </div>
+
+  <!-- SALDO (agora dinâmico) -->
+  <div class="balance-card">
+    <div>
+      <div class="balance-label">Saldo disponível</div>
+      <div class="balance-value"><small>R${text}lt;/small><span id="saldoValor">1.284,50</span></div>
+    </div>
+    <div class="balance-icon">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="2" y="6" width="20" height="12" rx="3"/><circle cx="12" cy="12" r="2.5"/>
+      </svg>
+    </div>
+  </div>
+
+  <!-- INÍCIO -->
+  <section id="page-home" class="page active">
+    <h2 class="section-title">Atalhos <span>acesso rápido</span></h2>
+    <div class="shortcuts">
+      <div class="shortcut" onclick="abrirTransferir()">
+        <div class="ic mint"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17l10-10"/><path d="M7 7h10v10"/></svg></div>
+        <span>Transferir</span>
+      </div>
+      <div class="shortcut" onclick="abrirSaque()">
+        <div class="ic lilac"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 21h14"/></svg></div>
+        <span>Saque</span>
+      </div>
+      <div class="shortcut" onclick="toast('Abrindo Pagar...')">
+        <div class="ic sky"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 10h18"/></svg></div>
+        <span>Pagar</span>
+      </div>
+      <div class="shortcut" onclick="abrirExtrato()">
+        <div class="ic cream"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5"/><path d="M4 19h16"/><path d="M8 15l3-4 3 3 4-6"/></svg></div>
+        <span>Extrato</span>
+      </div>
+    </div>
+
+    <h2 class="section-title">Resumo <span>hoje</span></h2>
+    <div class="share-card">
+      <h3>Tudo em ordem ✨</h3>
+      <p>Você tem 3 tarefas pendentes e nenhuma movimentação nova desde ontem.</p>
+    </div>
+  </section>
+
+  <!-- TAREFAS -->
+  <section id="page-tasks" class="page">
+    <h2 class="section-title">Tarefas <span>organize seu dia</span></h2>
+    <div class="task-add">
+      <input id="taskInput" type="text" placeholder="Nova tarefa..." maxlength="80" />
+      <button onclick="addTask()">Adicionar</button>
+    </div>
+    <div id="taskList" class="task-list"></div>
+  </section>
+
+  <!-- COMPARTILHAR -->
+  <section id="page-share" class="page">
+    <h2 class="section-title">Compartilhar <span>convide e ganhe</span></h2>
+    <div class="share-card">
+      <h3>Seu link de convite</h3>
+      <p>Compartilhe com amigos e acompanhe quem entrou pelo seu link.</p>
+      <div class="share-link">
+        <span id="shareUrl">https://meupainel.app/r/MP2024</span>
+        <button onclick="copyLink()">Copiar</button>
+      </div>
+      <div class="share-actions">
+        <button onclick="toast('Abrindo WhatsApp...')">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 0 1-12.3 7.6L3 21l1.9-5.7A8.5 8.5 0 1 1 21 11.5z"/></svg>
+          WhatsApp
+        </button>
+        <button onclick="toast('Abrindo Instagram...')">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1"/></svg>
+          Instagram
+        </button>
+        <button onclick="toast('Abrindo Email...')">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 7l9 6 9-6"/></svg>
+          Email
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- PERFIL -->
+  <section id="page-profile" class="page">
+    <h2 class="section-title">Perfil <span>sua conta</span></h2>
+    <div class="profile-card">
+      <div class="profile-avatar">MP</div>
+      <div class="profile-name">Meu Painel</div>
+      <div class="profile-email">contato@meupainel.app</div>
+      <div class="profile-badge">Conta verificada</div>
+    </div>
+    <div class="profile-stats">
+      <div class="stat"><b>3</b><span>Tarefas</span></div>
+      <div class="stat"><b>12</b><span>Convites</span></div>
+      <div class="stat"><b>R$ 84</b><span>Bônus</span></div>
+    </div>
+    <div class="profile-menu">
+      <div class="profile-item" onclick="abrirPix()">
+        <div class="ico mint"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l10 10-10 10L2 12z"/><path d="M8 12h8"/></svg></div>
+        Minha chave Pix <span class="arrow">›</span>
+      </div>
+      <div class="profile-item" onclick="toast('Abrindo dados pessoais...')">
+        <div class="ico lilac"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg></div>
+        Dados pessoais <span class="arrow">›</span>
+      </div>
+      <div class="profile-item" onclick="toast('Abrindo segurança...')">
+        <div class="ico sky"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="10" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></div>
+        Segurança <span class="arrow">›</span>
+      </div>
+      <div class="profile-item" onclick="toast('Saindo da conta...')">
+        <div class="ico cream"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg></div>
+        Sair <span class="arrow">›</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- PIX -->
+  <section id="page-pix" class="page">
+    <h2 class="section-title">Minha chave Pix <span>receba seus saques</span></h2>
+    <div class="pix-card">
+      <h3>Configurar chave Pix</h3>
+      <p>Cadastre ou atualize sua chave Pix para receber os saques.</p>
+
+      <div id="pixSaved" class="pix-saved" style="display:none;">
+        <div class="tipo" id="pixSavedTipo">Chave</div>
+        <div class="chave" id="pixSavedValor">—</div>
+      </div>
+
+      <div class="field">
+        <label for="pixTipo">Tipo de chave</label>
+        <select id="pixTipo" onchange="onTipoChange()">
+          <option value="CPF">CPF</option>
+          <option value="CNPJ">CNPJ</option>
+          <option value="E-mail">E-mail</option>
+          <option value="Telefone">Telefone</option>
+          <option value="Aleatória">Chave aleatória</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="pixValor">Chave Pix</label>
+        <input id="pixValor" type="text" placeholder="Digite sua chave Pix" maxlength="120" oninput="onPixInput()" />
+      </div>
+
+      <button id="btnSalvarPix" class="btn-primary" onclick="salvarPix()">Salvar chave Pix</button>
+      <button class="btn-ghost" onclick="go('profile', document.querySelector('[data-page=profile]'))">Voltar ao perfil</button>
+    </div>
+  </section>
+
+  <!-- EXTRATO (histórico de saques e transferências) -->
+  <section id="page-extrato" class="page">
+    <h2 class="section-title">Extrato <span>saques e transferências</span></h2>
+    <div id="listaSaques" class="task-list"></div>
+    <button class="btn-ghost" style="margin-top:18px;" onclick="go('home', document.querySelector('[data-page=home]'))">Voltar ao início</button>
+  </section>
+
+</div>
+
+<!-- MENU -->
+<nav class="bottom-nav">
+  <button class="nav-btn active" data-page="home" onclick="go('home', this)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>Início
+  </button>
+  <button class="nav-btn" data-page="tasks" onclick="go('tasks', this)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3 7-7"/><path d="M21 12v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h11"/></svg>Tarefas
+  </button>
+  <button class="nav-btn" data-page="share" onclick="go('share', this)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4"/><path d="M15.4 6.5l-6.8 4"/></svg>Compartilhar
+  </button>
+  <button class="nav-btn" data-page="profile" onclick="go('profile', this)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>Perfil
+  </button>
+</nav>
+
+<!-- POPUP SAQUE -->
+<div class="overlay" id="overlaySaque">
+  <div class="modal">
+    <button class="modal-close" onclick="fecharSaque()">✕</button>
+    <div class="modal-handle"></div>
+    <h3>Saque via Pix</h3>
+    <p class="sub">Confirme os dados para solicitar o saque</p>
+
+    <div id="saqueComChave">
+      <div class="pix-saved">
+        <div class="tipo" id="saquePixTipo">Chave Pix</div>
+        <div class="chave" id="saquePixValor">—</div>
+      </div>
+      <div class="field">
+        <label for="saqueValor">Valor do saque (R$)</label>
+        <input id="saqueValor" type="number" min="1" step="0.01" placeholder="0,00" />
+      </div>
+      <button class="btn-primary" onclick="confirmarSaque()">Confirmar saque</button>
+      <button class="btn-ghost" onclick="fecharSaque()">Cancelar</button>
+    </div>
+
+    <div id="saqueSemChave" style="display:none;">
+      <div class="pix-saved" style="background:#fff4e5; border-color:#ffe0b2;">
+        <div class="tipo" style="color:#b26a00;">Atenção</div>
+        <div class="chave" style="color:#b26a00; font-size:14px;">Você ainda não tem uma chave Pix configurada.</div>
+      </div>
+      <p class="sub" style="margin-bottom:16px;">Para sacar, configure sua chave Pix no perfil.</p>
+      <button class="btn-primary" onclick="irConfigurarPix()">Configurar chave Pix</button>
+      <button class="btn-ghost" onclick="fecharSaque()">Agora não</button>
+    </div>
+  </div>
+</div>
+
+<!-- POPUP TRANSFERIR -->
+<div class="overlay" id="overlayTransferir">
+  <div class="modal">
+    <button class="modal-close" onclick="fecharTransferir()">✕</button>
+    <div class="modal-handle"></div>
+    <h3>Transferir</h3>
+    <p class="sub">Envie dinheiro para outra pessoa</p>
+
+    <div class="field">
+      <label for="transfDestino">Número / identificador da pessoa</label>
+      <input id="transfDestino" type="text" placeholder="Ex.: 11 99999-9999 ou @usuario" maxlength="60" />
+    </div>
+    <div class="field">
+      <label for="transfValor">Valor (R$)</label>
+      <input id="transfValor" type="number" min="1" step="0.01" placeholder="0,00" />
+    </div>
+
+    <button class="btn-primary" onclick="confirmarTransferencia()">Transferir</button>
+    <button class="btn-ghost" onclick="fecharTransferir()">Cancelar</button>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+  /* ================= NAVEGAÇÃO ================= */
+  const menuPages = ['home','tasks','share','profile'];
+
+  function go(page, btn){
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    const target = document.getElementById('page-' + page);
+    if(target) target.classList.add('active');
+
+    if(menuPages.includes(page)){
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      if(btn && btn.classList.contains('nav-btn')) btn.classList.add('active');
+    }
+
+    if(page === 'pix') atualizarPixUI();
+    if(page === 'extrato') renderSaques();
+  }
+
+  function abrirPix(){ go('pix', document.querySelector('[data-page=profile]')); }
+  function abrirExtrato(){ go('extrato', document.querySelector('[data-page=home]')); }
+
+  /* ================= TOAST ================= */
+  let toastTimer;
+  function toast(msg){
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
+  }
+
+  /* ================= TAREFAS ================= */
+  let tasks = [
+    { id: 1, text: 'Conferir saldo da conta', done: false },
+    { id: 2, text: 'Pagar boleto do mês', done: false },
+    { id: 3, text: 'Convidar um amigo', done: true }
+  ];
+  function renderTasks(){
+    const list = document.getElementById('taskList');
+    list.innerHTML = '';
+    if(tasks.length === 0){ list.innerHTML = '<div class="empty">Nenhuma tarefa por aqui ✨</div>'; return; }
+    tasks.forEach(task => {
+      const el = document.createElement('div');
+      el.className = 'task' + (task.done ? ' done' : '');
+      el.innerHTML = `
+        <div class="check" onclick="toggleTask(${task.id})">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>
+        </div>
+        <div class="text">${escapeHtml(task.text)}</div>
+        <button class="del" onclick="removeTask(${task.id})" title="Remover">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M6 6l1 14h10l1-14"/></svg>
+        </button>`;
+      list.appendChild(el);
+    });
+  }
+  function addTask(){
+    const input = document.getElementById('taskInput');
+    const text = input.value.trim();
+    if(!text){ toast('Digite uma tarefa primeiro 🙂'); return; }
+    tasks.unshift({ id: Date.now(), text, done: false });
+    input.value = ''; renderTasks(); toast('Tarefa adicionada ✨');
+  }
+  function toggleTask(id){
+    const t = tasks.find(t => t.id === id);
+    if(t) t.done = !t.done;
+    renderTasks();
+  }
+  function removeTask(id){ tasks = tasks.filter(t => t.id !== id); renderTasks(); }
+  function escapeHtml(s){
+    return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  }
+  document.getElementById('taskInput').addEventListener('keydown', e => { if(e.key === 'Enter') addTask(); });
+
+  /* ================= COMPARTILHAR ================= */
+  function copyLink(){
+    const url = document.getElementById('shareUrl').textContent;
+    if(navigator.clipboard){
+      navigator.clipboard.writeText(url).then(() => toast('Link copiado! 📋'));
+    } else { toast('Copie manualmente: ' + url); }
+  }
+
+  /* ================= ARMAZENAMENTO ================= */
+  const memStore = {};
+  const storage = {
+    get(key){
+      try { return localStorage.getItem(key); }
+      catch(e){ return memStore[key] ?? null; }
+    },
+    set(key, val){
+      try { localStorage.setItem(key, val); }
+      catch(e){ memStore[key] = val; }
+    }
+  };
+
+  const PIX_KEY = 'pixKey_v1';
+  const SAQUES_KEY = 'saques_v1';
+  const SALDO_KEY = 'saldo_v1';
+  const SALDO_INICIAL = 1284.50;
+
+  function getPix(){
+    try {
+      const raw = storage.get(PIX_KEY);
+      if(!raw) return null;
+      const obj = JSON.parse(raw);
+      return (obj && obj.valor) ? obj : null;
+    } catch(e){ return null; }
+  }
+  function setPix(obj){ storage.set(PIX_KEY, JSON.stringify(obj)); }
+
+  function getSaques(){
+    try {
+      const raw = storage.get(SAQUES_KEY);
+      if(!raw) return [];
+      const arr = JSON.parse(raw);
+      return Array.isArray(arr) ? arr : [];
+    } catch(e){ return []; }
+  }
+  function setSaques(arr){ storage.set(SAQUES_KEY, JSON.stringify(arr)); }
+
+  function getSaldo(){
+    const raw = storage.get(SALDO_KEY);
+    if(raw === null) return SALDO_INICIAL;
+    const n = parseFloat(raw);
+    return isNaN(n) ? SALDO_INICIAL : n;
+  }
+  function setSaldo(n){
+    storage.set(SALDO_KEY, String(n));
+    atualizarSaldoUI();
+  }
+
+  function atualizarSaldoUI(){
+    const el = document.getElementById('saldoValor');
+    const n = getSaldo();
+    // formata como 1.284,50
+    el.textContent = n.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
+  /* ================= MÁSCARAS ================= */
+  function onlyDigits(s){ return (s || '').replace(/\D/g, ''); }
+
+  function maskCPF(v){
+    const d = onlyDigits(v).slice(0, 11);
+    let out = '';
+    if(d.length > 0) out += d.slice(0,3);
+    if(d.length > 3) out += '.' + d.slice(3,6);
+    if(d.length > 6) out += '.' + d.slice(6,9);
+    if(d.length > 9) out += '-' + d.slice(9,11);
+    return out;
+  }
+  function maskCNPJ(v){
+    const d = onlyDigits(v).slice(0, 14);
+    let out = '';
+    if(d.length > 0) out += d.slice(0,2);
+    if(d.length > 2) out += '.' + d.slice(2,5);
+    if(d.length > 5) out += '.' + d.slice(5,8);
+    if(d.length > 8) out += '/' + d.slice(8,12);
+    if(d.length > 12) out += '-' + d.slice(12,14);
+    return out;
+  }
+  function maskTelefone(v){
+    const d = onlyDigits(v).slice(0, 11);
+    if(d.length <= 2) return d.length ? '(' + d : '';
+    if(d.length <= 6) return '(' + d.slice(0,2) + ') ' + d.slice(2);
+    if(d.length <= 10) return '(' + d.slice(0,2) + ') ' + d.slice(2,6) + '-' + d.slice(6);
+    return '(' + d.slice(0,2) + ') ' + d.slice(2,7) + '-' + d.slice(7);
+  }
+  function aplicarMascara(tipo, valor){
+    if(tipo === 'CPF') return maskCPF(valor);
+    if(tipo === 'CNPJ') return maskCNPJ(valor);
+    if(tipo === 'Telefone') return maskTelefone(valor);
+    return valor;
+  }
+
+  function onTipoChange(){
+    const tipo = document.getElementById('pixTipo').value;
+    const input = document.getElementById('pixValor');
+    input.value = aplicarMascara(tipo, input.value);
+    const placeholders = {
+      'CPF': '000.000.000-00',
+      'CNPJ': '00.000.000/0000-00',
+      'E-mail': 'seu@email.com',
+      'Telefone': '(00) 00000-0000',
+      'Aleatória': 'chave aleatória'
+    };
+    input.placeholder = placeholders[tipo] || 'Digite sua chave Pix';
+  }
+
+  function onPixInput(){
+    const tipo = document.getElementById('pixTipo').value;
+    const input = document.getElementById('pixValor');
+    if(tipo === 'CPF' || tipo === 'CNPJ' || tipo === 'Telefone'){
+      const antes = input.value;
+      input.value = aplicarMascara(tipo, input.value);
+      if(antes !== input.value){
+        input.setSelectionRange(input.value.length, input.value.length);
+      }
+    }
+  }
+
+  /* ================= PIX UI ================= */
+  function atualizarPixUI(){
+    const pix = getPix();
+    const saved = document.getElementById('pixSaved');
+    const tipoEl = document.getElementById('pixSavedTipo');
+    const valorEl = document.getElementById('pixSavedValor');
+    const inputTipo = document.getElementById('pixTipo');
+    const inputValor = document.getElementById('pixValor');
+
+    if(pix && pix.valor){
+      saved.style.display = 'block';
+      tipoEl.textContent = pix.tipo || 'Chave Pix';
+      valorEl.textContent = pix.valor;
+      inputTipo.value = pix.tipo || 'CPF';
+      inputValor.value = pix.valor;
+      onTipoChange();
+    } else {
+      saved.style.display = 'none';
+      inputValor.value = '';
+      onTipoChange();
+    }
+  }
+
+  function salvarPix(){
+    const btn = document.getElementById('btnSalvarPix');
+    const tipo = document.getElementById('pixTipo').value;
+    const valor = document.getElementById('pixValor').value.trim();
+
+    if(!valor){ toast('Digite sua chave Pix 🙂'); return; }
+
+    if(tipo === 'E-mail' && !/^\S+@\S+\.\S+$/.test(valor)){
+      toast('E-mail inválido'); return;
+    }
+    if(tipo === 'CPF' && onlyDigits(valor).length !== 11){
+      toast('CPF deve ter 11 números'); return;
+    }
+    if(tipo === 'CNPJ' && onlyDigits(valor).length !== 14){
+      toast('CNPJ deve ter 14 números'); return;
+    }
+    if(tipo === 'Telefone' && (onlyDigits(valor).length < 10 || onlyDigits(valor).length > 11)){
+      toast('Telefone inválido'); return;
+    }
+
+    const original = btn.textContent;
+    btn.disabled = true;
+    btn.textContent = 'Salvando...';
+
+    try {
+      setPix({ tipo, valor });
+      atualizarPixUI();
+
+      btn.textContent = 'Salvo ✓';
+      toast('Chave Pix salva com sucesso ✨');
+
+      setTimeout(() => {
+        btn.disabled = false;
+        btn.textContent = original;
+        go('profile', document.querySelector('[data-page=profile]'));
+      }, 1000);
+    } catch(err){
+      btn.disabled = false;
+      btn.textContent = original;
+      toast('Erro ao salvar. Tente novamente.');
+    }
+  }
+
+  /* ================= SAQUE ================= */
+  function abrirSaque(){
+    const pix = getPix();
+    const overlay = document.getElementById('overlaySaque');
+    const comChave = document.getElementById('saqueComChave');
+    const semChave = document.getElementById('saqueSemChave');
+
+    if(pix && pix.valor){
+      comChave.style.display = 'block';
+      semChave.style.display = 'none';
+      document.getElementById('saquePixTipo').textContent = pix.tipo || 'Chave Pix';
+      document.getElementById('saquePixValor').textContent = pix.valor;
+      document.getElementById('saqueValor').value = '';
+    } else {
+      comChave.style.display = 'none';
+      semChave.style.display = 'block';
+    }
+    overlay.classList.add('show');
+  }
+
+  function fecharSaque(){
+    document.getElementById('overlaySaque').classList.remove('show');
+  }
+
+  function confirmarSaque(){
+    const valor = parseFloat(document.getElementById('saqueValor').value);
+    if(!valor || valor <= 0){ toast('Digite um valor válido 🙂'); return; }
+
+    const saldo = getSaldo();
+    if(valor > saldo){ toast('Saldo insuficiente'); return; }
+
+    const pix = getPix();
+    if(!pix || !pix.valor){
+      toast('Configure sua chave Pix primeiro');
+      irConfigurarPix();
+      return;
+    }
+
+    // (Futuro) Aqui você chamaria o backend/banco de dados:
+    // await api.post('/saques', { valor, chave: pix });
+
+    // Debita o saldo local
+    setSaldo(saldo - valor);
+
+    const saques = getSaques();
+    saques.unshift({
+      id: Date.now(),
+      tipoOp: 'saque',
+      valor: valor,
+      tipo: pix.tipo,
+      chave: pix.valor,
+      data: new Date().toLocaleString('pt-BR')
+    });
+    setSaques(saques);
+
+    fecharSaque();
+    toast('Saque de R$ ' + valor.toFixed(2).replace('.', ',') + ' solicitado ✨');
+
+    setTimeout(() => {
+      go('extrato', document.querySelector('[data-page=home]'));
+    }, 700);
+  }
+
+  function irConfigurarPix(){
+    fecharSaque();
+    go('pix', document.querySelector('[data-page=profile]'));
+  }
+
+  /* ================= TRANSFERIR ================= */
+  function abrirTransferir(){
+    document.getElementById('transfDestino').value = '';
+    document.getElementById('transfValor').value = '';
+    document.getElementById('overlayTransferir').classList.add('show');
+  }
+
+  function fecharTransferir(){
+    document.getElementById('overlayTransferir').classList.remove('show');
+  }
+
+  function confirmarTransferencia(){
+    const destino = document.getElementById('transfDestino').value.trim();
+    const valor = parseFloat(document.getElementById('transfValor').value);
+
+    if(!destino){ toast('Digite o número/identificador da pessoa 🙂'); return; }
+    if(!valor || valor <= 0){ toast('Digite um valor válido 🙂'); return; }
+
+    const saldo = getSaldo();
+    if(valor > saldo){ toast('Saldo insuficiente'); return; }
+
+    // (Futuro) Aqui você chamaria o backend/banco de dados:
+    // await api.post('/transferencias', { destino, valor });
+
+    // Debita o saldo local
+    setSaldo(saldo - valor);
+
+    const saques = getSaques();
+    saques.unshift({
+      id: Date.now(),
+      tipoOp: 'transferencia',
+      valor: valor,
+      destino: destino,
+      data: new Date().toLocaleString('pt-BR')
+    });
+    setSaques(saques);
+
+    fecharTransferir();
+    toast('Transferência de R$ ' + valor.toFixed(2).replace('.', ',') + ' enviada ✨');
+
+    setTimeout(() => {
+      go('extrato', document.querySelector('[data-page=home]'));
+    }, 700);
+  }
+
+  /* ================= EXTRATO ================= */
+  function renderSaques(){
+    const list = document.getElementById('listaSaques');
+    const itens = getSaques();
+
+    if(itens.length === 0){
+      list.innerHTML = '<div class="empty">Nenhuma movimentação ainda 💤</div>';
+      return;
+    }
+
+    list.innerHTML = '';
+    itens.forEach(s => {
+      const el = document.createElement('div');
+      el.className = 'task';
+
+      const isSaque = s.tipoOp === 'saque' || s.tipo;
+      const titulo = isSaque ? 'Saque' : 'Transferência';
+      const detalhe = isSaque
+        ? `${escapeHtml(s.tipo || '')} · ${escapeHtml(s.chave || '')}`
+        : `Para: ${escapeHtml(s.destino || '')}`;
+
+      const icone = isSaque
+        ? `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 21h14"/></svg>`
+        : `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17l10-10"/><path d="M7 7h10v10"/></svg>`;
+
+      const bg = isSaque
+        ? 'linear-gradient(135deg, var(--lilac), var(--sky))'
+        : 'linear-gradient(135deg, var(--mint), var(--sky))';
+
+      el.innerHTML = `
+        <div class="check" style="background: ${bg}; border-color: transparent;">
+          ${icone}
+        </div>
+        <div class="text">
+          <div style="font-weight:700;">${titulo} · R$ ${s.valor.toFixed(2).replace('.', ',')}</div>
+          <div style="font-size:11px; color: var(--muted); font-weight:500; margin-top:2px;">
+            ${detalhe}<br>${escapeHtml(s.data || '')}
+          </div>
+        </div>
+      `;
+      list.appendChild(el);
+    });
+  }
+
+  /* ================= INIT ================= */
+  renderTasks();
+  atualizarPixUI();
+  atualizarSaldoUI();
+</script>
+</body>
+</html>
